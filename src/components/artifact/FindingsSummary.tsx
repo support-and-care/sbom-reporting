@@ -1,14 +1,25 @@
 import { SeverityBar } from "@/components/artifact/SeverityBar";
 import {
-  countBySeverity,
   describeSeverityCounts,
   totalOf,
-  type Finding,
+  type FindingSeverity,
+  type SeverityCounts,
 } from "@/lib/artifact";
 import { formatNumber } from "@/lib/format";
 
-export function FindingsSummary({ findings }: { findings: Finding[] }) {
-  const counts = countBySeverity(findings);
+type FindingsSummaryProps = {
+  counts: SeverityCounts;
+  /** Severities picked in the findings filter. */
+  selected: FindingSeverity[];
+  /** Called when a bar segment is clicked. */
+  onSelect: (severity: FindingSeverity) => void;
+};
+
+export function FindingsSummary({
+  counts,
+  selected,
+  onSelect,
+}: FindingsSummaryProps) {
   const total = totalOf(counts);
   const breakdown = describeSeverityCounts(counts).join(" · ");
 
@@ -26,7 +37,11 @@ export function FindingsSummary({ findings }: { findings: Finding[] }) {
       </div>
       {total > 0 && (
         <span className="flex h-3.5 w-full max-w-130.75">
-          <SeverityBar counts={counts} />
+          <SeverityBar
+            counts={counts}
+            selected={selected}
+            onSelect={onSelect}
+          />
         </span>
       )}
     </div>

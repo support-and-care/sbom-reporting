@@ -6,7 +6,6 @@ import { DependenciesSection } from "@/components/artifact/DependenciesSection";
 import { DownloadSbomMenu } from "@/components/artifact/DownloadSbomMenu";
 import { ExternalReferences } from "@/components/artifact/ExternalReferences";
 import { FindingsSection } from "@/components/artifact/FindingsSection";
-import { FindingsSummary } from "@/components/artifact/FindingsSummary";
 import { VersionMenu } from "@/components/artifact/VersionMenu";
 import { pageContainerStyles } from "@/components/layout/pageContainer";
 import { formatFileSize, SBOM_SIZE_FORMAT } from "@/lib/artifact";
@@ -137,7 +136,6 @@ async function ArtifactReportSections({
 
   return (
     <div className="flex flex-col gap-10.5">
-      <FindingsSummary findings={report.findings} />
       <FindingsSection findings={report.findings} fixes={report.fixes} />
       <hr className={dividerStyles} />
       <DependenciesSection dependencies={report.dependencies} />

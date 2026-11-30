@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Suspense, use, useId, useMemo, useState } from "react";
+import { Suspense, use, useId, useMemo, useRef, useState } from "react";
+import { FindingsSummary } from "@/components/artifact/FindingsSummary";
 import { SectionHeading } from "@/components/artifact/SectionHeading";
 import {
   FilterMenu,
@@ -153,6 +154,7 @@ export function FindingsSection({ findings, fixes }: FindingsSectionProps) {
   const [severities, setSeverities] = useState<FindingSeverity[]>([]);
   const [showAll, setShowAll] = useState(false);
   const titleId = useId();
+  const controlsRef = useRef<HTMLDivElement>(null);
 
   const counts = useMemo(() => countBySeverity(findings), [findings]);
   const matches = useMemo(
@@ -163,120 +165,147 @@ export function FindingsSection({ findings, fixes }: FindingsSectionProps) {
   const visible =
     showAll || isFiltered ? matches : matches.slice(0, PREVIEW_COUNT);
 
+  /** Shows only the clicked severity, or every finding when it is clicked again. */
+  function selectFromBar(severity: FindingSeverity) {
+    const isOnly = severities.length === 1 && severities[0] === severity;
+    setSeverities(isOnly ? [] : [severity]);
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    controlsRef.current?.scrollIntoView({
+      block: "nearest",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }
+
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-10">
-      <SectionHeading
-        id={titleId}
-        title="Known vulnerability findings"
-        count={findings.length}
-        description="Search for a CVE to inspect its advisory details, or filter by severity."
+    <>
+      <FindingsSummary
+        counts={counts}
+        selected={severities}
+        onSelect={selectFromBar}
       />
+      <section aria-labelledby={titleId} className="flex flex-col gap-10">
+        <SectionHeading
+          id={titleId}
+          title="Known vulnerability findings"
+          count={findings.length}
+          description="Search for a CVE to inspect its advisory details, or filter by severity."
+        />
 
-      {findings.length === 0 ? (
-        <p className="text-base text-neutral-700">
-          No known vulnerabilities in this version.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-8.5">
-          <div className="flex flex-wrap items-center gap-6">
-            <TableSearchField
-              label="Search findings"
-              placeholder="Search by CVE, GHSA, or component"
-              value={q}
-              onChange={setQ}
-            />
-            <FilterMenu
-              name="Severity"
-              all={{
-                label: "All severities",
-                description: "Show every finding, whatever its severity",
-              }}
-              withIcon
-              options={FINDING_SEVERITIES.filter(
-                // Unrated findings are rare; offer them only when present.
-                (severity) => severity !== "unassigned" || counts[severity] > 0,
-              ).map((severity) => ({
-                value: severity,
-                label: FINDING_SEVERITY_LABELS[severity],
-                description: SEVERITY_DESCRIPTIONS[severity],
-                count: counts[severity],
-              }))}
-              selected={severities}
-              onChange={setSeverities}
-              className="w-full sm:w-90"
-            />
-          </div>
-
-          <div className="flex flex-col">
-            <div className="relative overflow-x-auto">
-              <table className="w-full min-w-275 border-collapse">
-                <caption className="sr-only">
-                  Known vulnerability findings
-                </caption>
-                <colgroup>
-                  <col className="w-[22%]" />
-                  <col className="w-[17%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[10%]" />
-                  <col className="w-[13%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[12%]" />
-                </colgroup>
-                <thead className={tableHeadStyles}>
-                  <tr>
-                    <th scope="col">Finding</th>
-                    <th scope="col">Components</th>
-                    <th scope="col" className={sourceCodeColumnStyles}>
-                      Source code
-                    </th>
-                    <th scope="col">Severity</th>
-                    <th scope="col">Affected version</th>
-                    <th scope="col">Fix / status</th>
-                    <th scope="col">Reference</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((finding) => (
-                    <FindingRow
-                      key={finding.key}
-                      finding={finding}
-                      fixes={fixes}
-                    />
-                  ))}
-                </tbody>
-              </table>
+        {findings.length === 0 ? (
+          <p className="text-base text-neutral-700">
+            No known vulnerabilities in this version.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-8.5">
+            <div
+              ref={controlsRef}
+              className="flex scroll-mt-6 flex-wrap items-center gap-6"
+            >
+              <TableSearchField
+                label="Search findings"
+                placeholder="Search by CVE, GHSA, or component"
+                value={q}
+                onChange={setQ}
+              />
+              <FilterMenu
+                name="Severity"
+                all={{
+                  label: "All severities",
+                  description: "Show every finding, whatever its severity",
+                }}
+                withIcon
+                options={FINDING_SEVERITIES.filter(
+                  // Unrated findings are rare; offer them only when present.
+                  (severity) =>
+                    severity !== "unassigned" || counts[severity] > 0,
+                ).map((severity) => ({
+                  value: severity,
+                  label: FINDING_SEVERITY_LABELS[severity],
+                  description: SEVERITY_DESCRIPTIONS[severity],
+                  count: counts[severity],
+                }))}
+                selected={severities}
+                onChange={setSeverities}
+                className="w-full sm:w-90"
+              />
             </div>
 
-            {matches.length === 0 && (
-              <p role="status" className="px-5 py-6 text-base text-neutral-700">
-                No findings match your search.
-              </p>
-            )}
-            {isFiltered && matches.length > 0 && (
-              <p role="status" className="sr-only">
-                {formatNumber(matches.length)} of{" "}
-                {formatNumber(findings.length)} findings shown
-              </p>
-            )}
-            {!isFiltered && findings.length > PREVIEW_COUNT && (
-              <button
-                type="button"
-                aria-expanded={showAll}
-                onClick={() => setShowAll(!showAll)}
-                className="mt-6 flex w-fit cursor-pointer items-center gap-1.5 px-5 text-base leading-6 font-bold text-neutral-900 hover:text-blue-700"
-              >
-                {showAll
-                  ? "Show fewer findings"
-                  : `View all ${formatNumber(findings.length)} findings`}
-                <ArrowRight
-                  aria-hidden
-                  className={showAll ? "size-4 -rotate-90" : "size-4"}
-                />
-              </button>
-            )}
+            <div className="flex flex-col">
+              <div className="relative overflow-x-auto">
+                <table className="w-full min-w-275 border-collapse">
+                  <caption className="sr-only">
+                    Known vulnerability findings
+                  </caption>
+                  <colgroup>
+                    <col className="w-[22%]" />
+                    <col className="w-[17%]" />
+                    <col className="w-[12%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[13%]" />
+                    <col className="w-[14%]" />
+                    <col className="w-[12%]" />
+                  </colgroup>
+                  <thead className={tableHeadStyles}>
+                    <tr>
+                      <th scope="col">Finding</th>
+                      <th scope="col">Components</th>
+                      <th scope="col" className={sourceCodeColumnStyles}>
+                        Source code
+                      </th>
+                      <th scope="col">Severity</th>
+                      <th scope="col">Affected version</th>
+                      <th scope="col">Fix / status</th>
+                      <th scope="col">Reference</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((finding) => (
+                      <FindingRow
+                        key={finding.key}
+                        finding={finding}
+                        fixes={fixes}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {matches.length === 0 && (
+                <p
+                  role="status"
+                  className="px-5 py-6 text-base text-neutral-700"
+                >
+                  No findings match your search.
+                </p>
+              )}
+              {isFiltered && matches.length > 0 && (
+                <p role="status" className="sr-only">
+                  {formatNumber(matches.length)} of{" "}
+                  {formatNumber(findings.length)} findings shown
+                </p>
+              )}
+              {!isFiltered && findings.length > PREVIEW_COUNT && (
+                <button
+                  type="button"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll(!showAll)}
+                  className="mt-6 flex w-fit cursor-pointer items-center gap-1.5 px-5 text-base leading-6 font-bold text-neutral-900 hover:text-blue-700"
+                >
+                  {showAll
+                    ? "Show fewer findings"
+                    : `View all ${formatNumber(findings.length)} findings`}
+                  <ArrowRight
+                    aria-hidden
+                    className={showAll ? "size-4 -rotate-90" : "size-4"}
+                  />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-    </section>
+        )}
+      </section>
+    </>
   );
 }
