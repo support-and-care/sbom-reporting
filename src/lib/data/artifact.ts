@@ -122,7 +122,7 @@ export type ExternalLink = {
   title: string;
   description: string;
   url: string;
-  logo?: "maven-central" | "apache-maven" | "github" | "advisories";
+  logo?: "maven" | "github" | "advisories";
 };
 
 export type ArtifactReport = {
@@ -374,7 +374,7 @@ function registryLink(
             title: "Maven Central",
             description: "Artifact metadata",
             url: `https://central.sonatype.com/artifact/${path(group, name, release)}`,
-            logo: "maven-central",
+            logo: "maven",
           }
         : undefined;
     case "pypi":

@@ -5,28 +5,16 @@ import type { ExternalLink } from "@/lib/data/artifact";
 
 function Logo({ logo }: { logo: NonNullable<ExternalLink["logo"]> }) {
   switch (logo) {
-    case "maven-central":
+    case "maven":
+      // The Maven logo, with the Apache oak leaf (maven.apache.org).
       return (
         <Image
-          src="/images/artifact/maven-central.svg"
+          src="/images/artifact/maven.svg"
           alt=""
-          width={97}
-          height={26.6972}
+          width={100}
+          height={25}
+          className="h-6.25 w-auto"
         />
-      );
-    case "apache-maven":
-      // Cropped like the design, which frames part of the source image.
-      return (
-        <span className="relative h-[39.188px] w-[102.7px] shrink-0 overflow-hidden">
-          <Image
-            src="/images/artifact/apache-maven.png"
-            alt=""
-            width={1439}
-            height={706}
-            sizes="117px"
-            className="absolute top-[-24.14%] left-[-6.58%] h-[145.49%] w-[113.16%] max-w-none"
-          />
-        </span>
       );
     case "github":
       return (

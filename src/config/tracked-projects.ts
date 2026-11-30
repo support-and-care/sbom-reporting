@@ -3,7 +3,7 @@ export type ProjectHomepage = {
   /** E.g. `Apache Maven`. */
   label: string;
   /** Logo shown on the link, if the project has one in `public/images`. */
-  logo?: "apache-maven";
+  logo?: "maven";
 };
 
 export type TrackedProjectDefinition = {
@@ -38,7 +38,7 @@ export const trackedProjects: TrackedProjectDefinition[] = [
     name: "Maven",
     description: "Apache Maven — build system components",
     artifactLabel: "Apache Maven artifact",
-    homepage: { label: "Apache Maven", logo: "apache-maven" },
+    homepage: { label: "Apache Maven", logo: "maven" },
     match: { purlNamespaces: ["org.apache.maven"], namePrefixes: ["maven"] },
   },
 ];
