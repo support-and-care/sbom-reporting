@@ -18,14 +18,18 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-| Variable     | Description                                                            |
-| ------------ | ---------------------------------------------------------------------- |
-| `DT_API_URL` | Dependency-Track API server                                            |
-| `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
+No Dependency-Track instance at hand? `pnpm dev:fake` starts the dev profile, which serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) and needs no configuration. The advisory ids are real, but their severities and ranges are simplified.
+
+| Variable      | Description                                                            |
+| ------------- | ---------------------------------------------------------------------- |
+| `DT_API_URL`  | Dependency-Track API server                                            |
+| `DT_API_KEY`  | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
+| `APP_PROFILE` | `dev` serves fake data instead (ignored in production)                 |
 
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |
 | `pnpm dev`       | Start the development server       |
+| `pnpm dev:fake`  | Start it with fake data            |
 | `pnpm build`     | Create a production build          |
 | `pnpm start`     | Start the production server        |
 | `pnpm lint`      | Run ESLint                         |
