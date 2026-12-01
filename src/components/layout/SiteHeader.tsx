@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { pageContainerStyles } from "@/components/layout/pageContainer";
 import { SearchField } from "@/components/ui/SearchField";
@@ -13,14 +14,15 @@ export function SiteHeader() {
           "flex min-h-24 flex-wrap items-center gap-x-18 gap-y-4 py-4",
         )}
       >
-        <Link href={routes.home} className="flex items-center gap-2.5">
-          <span
-            aria-hidden
-            className="size-15 shrink-0 rounded-2xl bg-blue-900"
+        <Link href={routes.home} className="shrink-0">
+          <Image
+            src="/images/brand/release-prism-logo.svg"
+            alt={siteConfig.name}
+            width={1014.45}
+            height={215.97}
+            preload
+            className="h-12 w-auto"
           />
-          <span className="text-2xl font-extrabold whitespace-nowrap uppercase">
-            {siteConfig.name}
-          </span>
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-8">
