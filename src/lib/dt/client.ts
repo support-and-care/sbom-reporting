@@ -1,6 +1,7 @@
 import "server-only";
 
 import { connection } from "next/server";
+import { describeConfigProblems, readDtConfig } from "@/lib/dt/config";
 
 const TIMEOUT_MS = 15_000;
 const PAGE_SIZE = 100;
@@ -32,14 +33,11 @@ type DtResponse<T> = {
 };
 
 function config() {
-  const baseUrl = process.env.DT_API_URL?.replace(/\/+$/, "");
-  const apiKey = process.env.DT_API_KEY;
-  if (!baseUrl || !apiKey) {
-    throw new DtConfigError(
-      "DT_API_URL and DT_API_KEY must be set (see .env.example).",
-    );
+  const result = readDtConfig();
+  if (!result.ok) {
+    throw new DtConfigError(describeConfigProblems(result.problems));
   }
-  return { baseUrl, apiKey };
+  return result.config;
 }
 
 type RequestOptions = {
