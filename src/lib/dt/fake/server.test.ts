@@ -7,7 +7,7 @@ import type {
   DtProject,
   DtVulnerability,
 } from "@/lib/dt/types";
-import { ARTIFACTS } from "./catalog";
+import { ADVISORIES, ARTIFACTS, LIBRARIES } from "./catalog";
 import { fakeDtResponse, fakeUuid } from "./server";
 
 async function get<T>(path: string) {
@@ -43,6 +43,44 @@ describe("usesFakeData", () => {
   });
 });
 
+/** Compares versions part by part, numerically where both parts are numbers. */
+function compareVersions(a: string, b: string): number {
+  const left = a.split(/[.-]/);
+  const right = b.split(/[.-]/);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const [x = "0", y = "0"] = [left[i], right[i]];
+    const diff =
+      /^\d+$/.test(x) && /^\d+$/.test(y)
+        ? Number(x) - Number(y)
+        : x.localeCompare(y);
+    if (diff !== 0) return Math.sign(diff);
+  }
+  return 0;
+}
+
+describe("catalog", () => {
+  it("only lists advisories for versions their ranges affect", () => {
+    for (const library of Object.values(LIBRARIES)) {
+      for (const { version, advisories = [] } of library.variants) {
+        for (const id of advisories) {
+          const { ranges } = ADVISORIES[id];
+          const affected =
+            ranges.length === 0 ||
+            ranges.some((range) =>
+              "version" in range
+                ? range.version === version
+                : (!range.startIncluding ||
+                    compareVersions(version, range.startIncluding) >= 0) &&
+                  (!range.endExcluding ||
+                    compareVersions(version, range.endExcluding) < 0),
+            );
+          expect(affected, `${library.name}@${version} / ${id}`).toBe(true);
+        }
+      }
+    }
+  });
+});
+
 describe("fakeUuid", () => {
   it("is stable, UUID-shaped and does not repeat itself", () => {
     const uuid = fakeUuid("org.apache.maven.scm:maven-scm:2.1.0");
@@ -71,8 +109,12 @@ describe("fake Dependency-Track", () => {
     );
     expect(new Set(data.map((p) => p.name))).toEqual(
       new Set([
+        "hiero-block-node",
+        "hiero-did-sdk-python",
         "hiero-enterprise-spring",
+        "hiero-mirror-node",
         "hiero-sdk-java",
+        "hiero-sdk-js",
         "hiero-sdk-python",
       ]),
     );
