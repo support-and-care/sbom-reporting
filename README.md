@@ -20,11 +20,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 No Dependency-Track instance at hand? `pnpm dev:fake` starts the dev profile, which serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) and needs no configuration. The advisory ids are real, but their severities and ranges are simplified.
 
-| Variable      | Description                                                            |
-| ------------- | ---------------------------------------------------------------------- |
-| `DT_API_URL`  | Dependency-Track API server                                            |
-| `DT_API_KEY`  | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
-| `APP_PROFILE` | `dev` serves fake data instead (ignored in production)                 |
+| Variable      | Description                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `DT_API_URL`  | Dependency-Track API server                                                                               |
+| `DT_API_KEY`  | API key with the `VIEW_PORTFOLIO` permission (read on the server only)                                    |
+| `APP_PROFILE` | `dev` serves fake data instead (ignored in production builds); `preview` does so in production builds too |
 
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |
@@ -46,6 +46,8 @@ docker run --rm -p 3000:3000 -e DT_API_URL=... -e DT_API_KEY=... sbom-reporting
 ```
 
 The container listens on port `3000` and exposes a health endpoint at `/api/health`.
+
+Preview deployments without Dependency-Track credentials can serve the fake data with `-e APP_PROFILE=preview`. Set it only in the preview environment (in Coolify: the _Preview Deployments_ environment variables), never in production.
 
 ## License
 

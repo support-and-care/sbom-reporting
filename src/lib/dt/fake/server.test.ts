@@ -34,6 +34,13 @@ describe("usesFakeData", () => {
     );
     expect(usesFakeData({ NODE_ENV: "development" })).toBe(false);
   });
+
+  it("is on for the preview profile, even in production", () => {
+    expect(
+      usesFakeData({ APP_PROFILE: "preview", NODE_ENV: "production" }),
+    ).toBe(true);
+    expect(usesFakeData({ NODE_ENV: "production" })).toBe(false);
+  });
 });
 
 describe("fakeUuid", () => {

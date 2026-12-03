@@ -41,7 +41,7 @@ let announcedFakeData = false;
 function fakeConfig() {
   if (!announcedFakeData) {
     console.info(
-      "[dependency-track] Dev profile: serving fake data instead of DT_API_URL.",
+      `[dependency-track] Fake profile (APP_PROFILE=${process.env.APP_PROFILE}): serving fake data instead of DT_API_URL.`,
     );
     announcedFakeData = true;
   }
