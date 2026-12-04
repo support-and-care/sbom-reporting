@@ -25,21 +25,16 @@ const versionCount = ARTIFACTS.reduce(
 );
 
 describe("usesFakeData", () => {
-  it("is on only for the dev profile outside production", () => {
-    expect(usesFakeData({ APP_PROFILE: "dev", NODE_ENV: "development" })).toBe(
+  it("is on only in development without a Dependency-Track URL", () => {
+    expect(usesFakeData({ NODE_ENV: "development" })).toBe(true);
+    expect(usesFakeData({ NODE_ENV: "development", DT_API_URL: " " })).toBe(
       true,
     );
-    expect(usesFakeData({ APP_PROFILE: "dev", NODE_ENV: "production" })).toBe(
-      false,
-    );
-    expect(usesFakeData({ NODE_ENV: "development" })).toBe(false);
-  });
-
-  it("is on for the preview profile, even in production", () => {
     expect(
-      usesFakeData({ APP_PROFILE: "preview", NODE_ENV: "production" }),
-    ).toBe(true);
+      usesFakeData({ NODE_ENV: "development", DT_API_URL: "https://dt" }),
+    ).toBe(false);
     expect(usesFakeData({ NODE_ENV: "production" })).toBe(false);
+    expect(usesFakeData({ NODE_ENV: "test" })).toBe(false);
   });
 });
 
