@@ -18,6 +18,8 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+No Dependency-Track instance at hand? Without `DT_API_URL`, `pnpm dev` serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) instead; `pnpm dev:fake` does so even when it is set. A production server never serves fake data. The advisory ids are real, but their severities and ranges are simplified.
+
 | Variable     | Description                                                            |
 | ------------ | ---------------------------------------------------------------------- |
 | `DT_API_URL` | Dependency-Track API server                                            |
@@ -26,6 +28,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |
 | `pnpm dev`       | Start the development server       |
+| `pnpm dev:fake`  | Start it with fake data            |
 | `pnpm build`     | Create a production build          |
 | `pnpm start`     | Start the production server        |
 | `pnpm lint`      | Run ESLint                         |
