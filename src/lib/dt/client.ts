@@ -33,7 +33,7 @@ type DtResponse<T> = {
   total: number | null;
 };
 
-/** Stands in for the API server in the dev profile; never contacted. */
+/** Stands in for the API server when serving fake data; never contacted. */
 const FAKE_CONFIG = { baseUrl: "http://fake-dependency-track", apiKey: "" };
 
 let announcedFakeData = false;
@@ -41,7 +41,7 @@ let announcedFakeData = false;
 function fakeConfig() {
   if (!announcedFakeData) {
     console.info(
-      "[dependency-track] DT_API_URL is not set: serving fake data (development only).",
+      "[dependency-track] Serving fake data instead of a Dependency-Track instance.",
     );
     announcedFakeData = true;
   }

@@ -36,6 +36,15 @@ describe("usesFakeData", () => {
     expect(usesFakeData({ NODE_ENV: "production" })).toBe(false);
     expect(usesFakeData({ NODE_ENV: "test" })).toBe(false);
   });
+
+  it("is on in any build when DT_API_URL is fake", () => {
+    for (const NODE_ENV of ["development", "production", "test"]) {
+      expect(usesFakeData({ NODE_ENV, DT_API_URL: "fake" })).toBe(true);
+    }
+    expect(usesFakeData({ NODE_ENV: "production", DT_API_URL: "fake/" })).toBe(
+      false,
+    );
+  });
 });
 
 /** Compares versions part by part, numerically where both parts are numbers. */

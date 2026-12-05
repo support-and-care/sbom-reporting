@@ -18,12 +18,12 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-No Dependency-Track instance at hand? Without `DT_API_URL`, `pnpm dev` serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) instead; `pnpm dev:fake` does so even when it is set. A production server never serves fake data. The advisory ids are real, but their severities and ranges are simplified.
+No Dependency-Track instance at hand? Without `DT_API_URL`, `pnpm dev` serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) instead; `pnpm dev:fake` does so even when it is set. The advisory ids are real, but their severities and ranges are simplified.
 
-| Variable     | Description                                                            |
-| ------------ | ---------------------------------------------------------------------- |
-| `DT_API_URL` | Dependency-Track API server                                            |
-| `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
+| Variable     | Description                                                                   |
+| ------------ | ----------------------------------------------------------------------------- |
+| `DT_API_URL` | Dependency-Track API server, or `fake` to serve fake data (no API key needed) |
+| `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only)        |
 
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |
@@ -45,6 +45,8 @@ docker run --rm -p 3000:3000 -e DT_API_URL=... -e DT_API_KEY=... sbom-reporting
 ```
 
 The container listens on port `3000` and exposes a health endpoint at `/api/health`.
+
+For a demo or preview deployment without Dependency-Track, run it with `-e DT_API_URL=fake` instead. Never set it in production.
 
 ## License
 
