@@ -41,6 +41,7 @@ docker build -t sbom-reporting .
 docker run --rm -p 3000:3000 -e DT_API_URL=... -e DT_API_KEY=... sbom-reporting
 ```
 
+
 The container listens on port `3000` and exposes a health endpoint at `/api/health`.
 
 ## License
