@@ -51,4 +51,3 @@ For a demo or preview deployment without Dependency-Track, run it with `-e DT_AP
 ## License
 
 [Apache License 2.0](LICENSE)
-
