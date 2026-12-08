@@ -46,4 +46,3 @@ The container listens on port `3000` and exposes a health endpoint at `/api/heal
 ## License
 
 [Apache License 2.0](LICENSE)
-
