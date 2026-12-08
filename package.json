@@ -4,7 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:fake": "DT_API_URL=fake next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

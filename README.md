@@ -12,23 +12,21 @@ Reporting frontend for SBOM data managed in [Dependency-Track](https://dependenc
 
 ```bash
 pnpm install
-cp .env.example .env.local   # set DT_API_KEY
 pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-No Dependency-Track instance at hand? Without `DT_API_URL`, `pnpm dev` serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) instead; `pnpm dev:fake` does so even when it is set. The advisory ids are real, but their severities and ranges are simplified.
+`pnpm dev` (`NODE_ENV=development`) always serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) and ignores `DT_API_URL` and `DT_API_KEY`; production builds (`pnpm start`, the container) always use the real API, configured through `.env.local` (copy [`.env.example`](.env.example)) or the environment. The advisory ids are real, but their severities and ranges are simplified.
 
-| Variable     | Description                                                                   |
-| ------------ | ----------------------------------------------------------------------------- |
-| `DT_API_URL` | Dependency-Track API server, or `fake` to serve fake data (no API key needed) |
-| `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only)        |
+| Variable     | Description                                                            |
+| ------------ | ---------------------------------------------------------------------- |
+| `DT_API_URL` | Dependency-Track API server                                            |
+| `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
 
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |
 | `pnpm dev`       | Start the development server       |
-| `pnpm dev:fake`  | Start it with fake data            |
 | `pnpm build`     | Create a production build          |
 | `pnpm start`     | Start the production server        |
 | `pnpm lint`      | Run ESLint                         |
@@ -45,8 +43,6 @@ docker run --rm -p 3000:3000 -e DT_API_URL=... -e DT_API_KEY=... sbom-reporting
 ```
 
 The container listens on port `3000` and exposes a health endpoint at `/api/health`.
-
-For a demo or preview deployment without Dependency-Track, run it with `-e DT_API_URL=fake` instead. Never set it in production.
 
 ## License
 
