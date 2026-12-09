@@ -2,6 +2,8 @@ import "server-only";
 
 import { connection } from "next/server";
 import { describeConfigProblems, readDtConfig } from "@/lib/dt/config";
+import { fakeDtResponse } from "@/lib/dt/fake/server";
+import { usesFakeData } from "@/lib/dt/profile";
 
 const TIMEOUT_MS = 15_000;
 const PAGE_SIZE = 100;
@@ -32,6 +34,21 @@ type DtResponse<T> = {
   total: number | null;
 };
 
+/** Stands in for the API server when serving fake data; never contacted. */
+const FAKE_CONFIG = { baseUrl: "http://fake-dependency-track", apiKey: "" };
+
+let announcedFakeData = false;
+
+function fakeConfig() {
+  if (!announcedFakeData) {
+    console.info(
+      "[dependency-track] Serving fake data instead of a Dependency-Track instance.",
+    );
+    announcedFakeData = true;
+  }
+  return FAKE_CONFIG;
+}
+
 function config() {
   const result = readDtConfig();
   if (!result.ok) {
@@ -57,7 +74,8 @@ async function request(
   { dynamic = true }: RequestOptions,
 ): Promise<{ response: Response; url: URL }> {
   if (dynamic) await connection();
-  const { baseUrl, apiKey } = config();
+  const fake = usesFakeData();
+  const { baseUrl, apiKey } = fake ? fakeConfig() : config();
 
   const url = new URL(`${baseUrl}/api${path}`);
   for (const [key, value] of Object.entries(query)) {
@@ -68,11 +86,13 @@ async function request(
 
   let response: Response;
   try {
-    response = await fetch(url, {
-      headers: { Accept: accept, "X-Api-Key": apiKey },
-      cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    response = fake
+      ? fakeDtResponse(url)
+      : await fetch(url, {
+          headers: { Accept: accept, "X-Api-Key": apiKey },
+          cache: "no-store",
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
   } catch (error) {
     console.error(`[dependency-track] GET ${url.pathname} failed:`, error);
     throw new DtApiError(0, url.pathname);

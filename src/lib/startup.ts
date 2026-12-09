@@ -1,5 +1,6 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { describeConfigProblems, readDtConfig } from "@/lib/dt/config";
+import { usesFakeData } from "@/lib/dt/profile";
 
 type Env = Record<string, string | undefined>;
 
@@ -8,11 +9,13 @@ export type StartupCheck =
 
 /**
  * Decides whether the server may start. A production server without its
- * mandatory configuration refuses to start; development only warns, and
- * `next build` is skipped because the configuration is read at run time.
+ * mandatory configuration refuses to start; other environments only warn.
+ * Skipped during `next build`, because the configuration is read at run
+ * time, and in development, which serves fake data and ignores it.
  */
 export function checkStartup(env: Env = process.env): StartupCheck {
   if (env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return { action: "start" };
+  if (usesFakeData(env)) return { action: "start" };
 
   const result = readDtConfig(env);
   if (result.ok) return { action: "start" };

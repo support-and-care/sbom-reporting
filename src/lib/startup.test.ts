@@ -43,8 +43,14 @@ describe("checkStartup", () => {
     });
   });
 
-  it("only warns in development", () => {
-    expect(checkStartup({ NODE_ENV: "development" }).action).toBe("warn");
+  it("does not check in development, which serves fake data", () => {
+    expect(checkStartup({ NODE_ENV: "development" })).toEqual({
+      action: "start",
+    });
+  });
+
+  it("only warns outside production and development", () => {
+    expect(checkStartup({ NODE_ENV: "test" }).action).toBe("warn");
   });
 
   it("does not check during the production build", () => {

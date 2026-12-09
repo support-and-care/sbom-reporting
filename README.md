@@ -12,18 +12,19 @@ Reporting frontend for SBOM data managed in [Dependency-Track](https://dependenc
 
 ```bash
 pnpm install
-cp .env.example .env.local   # set DT_API_KEY
 pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+`pnpm dev` (`NODE_ENV=development`) always serves fake data from [`src/lib/dt/fake/catalog.ts`](src/lib/dt/fake/catalog.ts) and ignores `DT_API_URL` and `DT_API_KEY`; production builds (`pnpm start`, the container) always use the real API, configured through `.env.local` (copy [`.env.example`](.env.example)) or the environment. The advisory ids are real, but their severities and ranges are simplified.
 
 | Variable     | Description                                                            |
 | ------------ | ---------------------------------------------------------------------- |
 | `DT_API_URL` | Dependency-Track API server                                            |
 | `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
 
-Both variables are mandatory. A production server refuses to start and names the missing or invalid ones; `pnpm dev` only logs a warning, and `pnpm build` does not need them.
+Both variables are mandatory in production: a production server refuses to start and names the missing or invalid ones. `pnpm dev` (fake data) and `pnpm build` do not need them.
 
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |
