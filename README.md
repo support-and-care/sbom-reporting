@@ -24,7 +24,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DT_API_URL` | Dependency-Track API server                                            |
 | `DT_API_KEY` | API key with the `VIEW_PORTFOLIO` permission (read on the server only) |
 
-Both variables are mandatory in production: a production server refuses to start and names the missing or invalid ones. `pnpm dev` (fake data) and `pnpm build` do not need them.
+Both variables are mandatory in production: a production server refuses to start and names the missing ones. `pnpm dev` (fake data) and `pnpm build` do not need them.
 
 | Command          | Description                        |
 | ---------------- | ---------------------------------- |

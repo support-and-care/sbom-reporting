@@ -1,7 +1,6 @@
 import "server-only";
 
 import { connection } from "next/server";
-import { describeConfigProblems, readDtConfig } from "@/lib/dt/config";
 import { fakeDtResponse } from "@/lib/dt/fake/server";
 import { usesFakeData } from "@/lib/dt/profile";
 
@@ -50,11 +49,14 @@ function fakeConfig() {
 }
 
 function config() {
-  const result = readDtConfig();
-  if (!result.ok) {
-    throw new DtConfigError(describeConfigProblems(result.problems));
+  const baseUrl = process.env.DT_API_URL?.replace(/\/+$/, "");
+  const apiKey = process.env.DT_API_KEY;
+  if (!baseUrl || !apiKey) {
+    throw new DtConfigError(
+      "DT_API_URL and DT_API_KEY must be set (see .env.example).",
+    );
   }
-  return result.config;
+  return { baseUrl, apiKey };
 }
 
 type RequestOptions = {
